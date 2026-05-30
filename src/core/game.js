@@ -1,4 +1,4 @@
-class Ship {
+export class Ship {
   constructor(length) {
     this.size = length;
     this.hitNum = 0;
@@ -6,7 +6,10 @@ class Ship {
   }
 
   hit() {
-    // TODO: Make hit function that increases the number of ‘hits’ in your ship
+    // DONE: Make hit function that increases the number of ‘hits’ in your ship
+    this.destroyed = this.hitNum === this.size;
+    if (this.destroyed) return;
+    this.hitNum++;
   }
 
   isSunk() {
@@ -15,7 +18,7 @@ class Ship {
   }
 }
 
-class Gameboard {
+export class Gameboard {
   constructor() {
     // TODO: Make the Gameboard class place ships at specific coordinates by calling the ship factory or class
   }
@@ -26,7 +29,7 @@ class Gameboard {
   }
 }
 
-class Player {
+export class Player {
   constructor() {
     // TODO: Make player class
     // There will be two types of players in the game, ‘real’ players and ‘computer’ players.

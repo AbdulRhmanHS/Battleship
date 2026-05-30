@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
 import globals from 'globals';
+import jestPlugin from 'eslint-plugin-jest';
 
 export default [
   js.configs.recommended,
@@ -13,16 +14,18 @@ export default [
       globals: {
         ...globals.browser,
         ...globals.node,
+        ...globals.jest,
       },
     },
     plugins: {
       prettier: prettierPlugin,
+      jest: jestPlugin,
     },
     rules: {
-      'prettier/prettier': 'error', // This treats formatting issues as linting errors
+      'prettier/prettier': 'error',
       'no-unused-vars': 'warn',
       'no-console': 'off',
     },
   },
-  prettierConfig, // This must be LAST to override ESLint rules that might conflict with Prettier
+  prettierConfig,
 ];
