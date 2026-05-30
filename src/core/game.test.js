@@ -33,4 +33,26 @@ describe('Ship', () => {
       expect(ship.hitNum).toEqual(4);
     });
   });
+
+  describe('isSunk', () => {
+    test('Should return true if a ship is sunk based on its length and received hits', () => {
+      const ship = new Ship(5);
+
+      for (let i = 0; i < 5; i++) {
+        ship.hit();
+      }
+
+      expect(ship.isSunk()).toBeTruthy();
+    });
+
+    test('Should return false if a ship is not sunk based on its length and received hits', () => {
+      const ship = new Ship(5);
+
+      for (let i = 0; i < 3; i++) {
+        ship.hit();
+      }
+
+      expect(ship.isSunk()).toBeFalsy();
+    });
+  });
 });
