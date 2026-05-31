@@ -1,4 +1,4 @@
-import { Ship } from './game';
+import { Ship, Gameboard } from './game';
 
 describe('Ship', () => {
   describe('hit', () => {
@@ -53,6 +53,51 @@ describe('Ship', () => {
       }
 
       expect(ship.isSunk()).toBeFalsy();
+    });
+  });
+});
+
+describe('Gameboard', () => {
+  let gameboard;
+
+  beforeEach(() => {
+    gameboard = new Gameboard(10, 10);
+  });
+
+  test('should return the point object with its properties', () => {
+    expect(gameboard.grid[0][0]).toEqual({
+      hit: false,
+      missed: false,
+      occupied: false,
+    });
+  });
+
+  describe('placeShip', () => {
+    test('should place a ship horizontally on the grid', () => {
+      const ship = new Ship(3);
+      gameboard.placeShip(0, 0, ship, 'h');
+
+      for (let i = 0; i < ship.size; i++) {
+        expect(gameboard.grid[0][i].occupied).toBeTruthy();
+      }
+    });
+
+    test('should place a ship vertically on the grid', () => {
+      const ship = new Ship(3);
+      gameboard.placeShip(0, 0, ship, 'v');
+
+      for (let i = 0; i < ship.size; i++) {
+        expect(gameboard.grid[i][0].occupied).toBeTruthy();
+      }
+    });
+
+    test('should leave the rest of the grid points unoccupied', () => {
+      const ship = new Ship(3);
+      gameboard.placeShip(0, 0, ship, 'h');
+
+      for (let i = 0; i < ship.size; i++) {
+        expect(gameboard.grid[0][i + 3].occupied).toBeFalsy();
+      }
     });
   });
 });

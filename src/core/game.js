@@ -21,9 +21,30 @@ export class Ship {
 }
 
 // TODO: Make the Gameboard class
-// Places ships at specific coordinates by calling the ship factory or class
 export class Gameboard {
-  constructor() {}
+  constructor(x, y) {
+    this.grid = [...Array(y)].map(() =>
+      [...Array(x)].map(() => ({
+        hit: false,
+        missed: false,
+        occupied: false,
+      }))
+    );
+  }
+
+  // TODO: Make the function throw an error if the ship length exceeds the grid layout
+  // Places ships at specific coordinates by calling the ship factory or class
+  placeShip(x, y, ship, orientation = 'h') {
+    for (let i = 0; i < ship.size; i++) {
+      if (orientation === 'h') {
+        this.grid[y][x + i].occupied = true;
+      } else if (orientation === 'v') {
+        this.grid[y + i][x].occupied = true;
+      } else {
+        throw new Error('No valid orientation specified');
+      }
+    }
+  }
 
   // TODO: Make receiveAttack function
   // Takes a pair of coordinates, determines whether or not the attack hit a ship and then sends the ‘hit’ function
