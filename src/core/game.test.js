@@ -68,7 +68,7 @@ describe('Gameboard', () => {
     expect(gameboard.grid[0][0]).toEqual({
       hit: false,
       missed: false,
-      occupied: false,
+      ship: null,
     });
   });
 
@@ -86,7 +86,7 @@ describe('Gameboard', () => {
       gameboard.placeShip(0, 0, ship, 'h');
 
       for (let i = 0; i < ship.size; i++) {
-        expect(gameboard.grid[0][i].occupied).toBeTruthy();
+        expect(gameboard.grid[0][i].ship).toEqual(ship);
       }
     });
 
@@ -95,7 +95,7 @@ describe('Gameboard', () => {
       gameboard.placeShip(0, 0, ship, 'v');
 
       for (let i = 0; i < ship.size; i++) {
-        expect(gameboard.grid[i][0].occupied).toBeTruthy();
+        expect(gameboard.grid[i][0].ship).toEqual(ship);
       }
     });
 
@@ -138,6 +138,55 @@ describe('Gameboard', () => {
       expect(() => gameboard.placeShip(0, 9, ship, 'v')).toThrow(
         new RangeError('The ship exceeded the grid')
       );
+    });
+  });
+
+  describe('receiveAttack', () => {
+    test('should mark the point as missed if there was no ship', () => {
+      gameboard.receiveAttack(0, 0);
+      expect(gameboard.grid[0][0].missed).toBeTruthy();
+      expect(gameboard.grid[0][0].hit).toBeFalsy();
+      expect(gameboard.grid[0][0].ship).toBeNull();
+    });
+
+    test('should do nothing if the point is already hit', () => {
+      gameboard.receiveAttack(0, 0);
+      gameboard.receiveAttack(0, 0);
+      expect(gameboard.grid[0][0].missed).toBeTruthy();
+      expect(gameboard.grid[0][0].hit).toBeFalsy();
+      expect(gameboard.grid[0][0].ship).toBeNull();
+    });
+
+    test('should mark the point as hit if it has a ship', () => {
+      const ship = new Ship(3);
+      gameboard.placeShip(0, 0, ship, 'h');
+      gameboard.receiveAttack(0, 0);
+
+      expect(gameboard.grid[0][0].missed).toBeFalsy();
+      expect(gameboard.grid[0][0].hit).toBeTruthy();
+      expect(gameboard.grid[0][0].ship).toEqual(ship);
+    });
+
+    test('should increase the ship hit number', () => {
+      const ship = new Ship(3);
+      gameboard.placeShip(0, 0, ship, 'h');
+
+      gameboard.receiveAttack(0, 0);
+      expect(ship.hitNum).toEqual(1);
+
+      gameboard.receiveAttack(1, 0);
+      expect(ship.hitNum).toEqual(2);
+    });
+
+    test('should mark the ship as destroyed if it hit all of it', () => {
+      const ship = new Ship(3);
+      gameboard.placeShip(0, 0, ship, 'h');
+
+      gameboard.receiveAttack(0, 0);
+      gameboard.receiveAttack(1, 0);
+      gameboard.receiveAttack(2, 0);
+
+      expect(ship.isSunk()).toBeTruthy();
     });
   });
 });

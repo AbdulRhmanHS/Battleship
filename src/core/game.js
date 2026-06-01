@@ -27,7 +27,7 @@ export class Gameboard {
       [...Array(x)].map(() => ({
         hit: false,
         missed: false,
-        occupied: false,
+        ship: null,
       }))
     );
   }
@@ -48,17 +48,31 @@ export class Gameboard {
 
     for (let i = 0; i < ship.size; i++) {
       if (orientation === 'h') {
-        this.grid[y][x + i].occupied = true;
+        this.grid[y][x + i].ship = ship;
       } else {
-        this.grid[y + i][x].occupied = true;
+        this.grid[y + i][x].ship = ship;
       }
     }
   }
 
-  // TODO: Make receiveAttack function
+  // DONE: Make receiveAttack function
   // Takes a pair of coordinates, determines whether or not the attack hit a ship and then sends the ‘hit’ function
   // to the correct ship, or records the coordinates of the missed shot
-  receiveAttack() {}
+  receiveAttack(x, y) {
+    const cell = this.grid[y][x];
+    if (cell.hit || cell.missed) return;
+
+    if (!cell.ship) {
+      cell.missed = true;
+    } else {
+      cell.hit = true;
+      cell.ship.hit();
+    }
+  }
+
+  // TODO: Make reportSunkShips function
+  // Reports whether or not all of the gameboard ships have been sunk.
+  reportSunkShips() {}
 }
 
 // TODO: Make player class
