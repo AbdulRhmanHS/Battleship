@@ -73,6 +73,14 @@ describe('Gameboard', () => {
   });
 
   describe('placeShip', () => {
+    test('should throw an Error when specifying a wrong orientation', () => {
+      const ship = new Ship(3);
+
+      expect(() => gameboard.placeShip(0, 0, ship, 'x')).toThrow(
+        new Error('No valid orientation specified')
+      );
+    });
+
     test('should place a ship horizontally on the grid', () => {
       const ship = new Ship(3);
       gameboard.placeShip(0, 0, ship, 'h');
@@ -98,6 +106,38 @@ describe('Gameboard', () => {
       for (let i = 0; i < ship.size; i++) {
         expect(gameboard.grid[0][i + 3].occupied).toBeFalsy();
       }
+    });
+
+    test('should throw an error if the ship crosses the grid boundaries by 1 point horizontally', () => {
+      const ship = new Ship(4);
+
+      expect(() => gameboard.placeShip(7, 0, ship, 'h')).toThrow(
+        new RangeError('The ship exceeded the grid')
+      );
+    });
+
+    test('should throw an error if the ship crosses the grid boundaries by more than 1 point horizontally', () => {
+      const ship = new Ship(4);
+
+      expect(() => gameboard.placeShip(9, 0, ship, 'h')).toThrow(
+        new RangeError('The ship exceeded the grid')
+      );
+    });
+
+    test('should throw an error if the ship crosses the grid boundaries by 1 point vertically', () => {
+      const ship = new Ship(4);
+
+      expect(() => gameboard.placeShip(0, 7, ship, 'v')).toThrow(
+        new RangeError('The ship exceeded the grid')
+      );
+    });
+
+    test('should throw an error if the ship crosses the grid boundaries by more than 1 point vertically', () => {
+      const ship = new Ship(4);
+
+      expect(() => gameboard.placeShip(0, 9, ship, 'v')).toThrow(
+        new RangeError('The ship exceeded the grid')
+      );
     });
   });
 });

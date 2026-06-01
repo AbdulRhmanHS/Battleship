@@ -32,16 +32,25 @@ export class Gameboard {
     );
   }
 
-  // TODO: Make the function throw an error if the ship length exceeds the grid layout
+  // DONE: Make the function throw an error if the ship length exceeds the grid layout
   // Places ships at specific coordinates by calling the ship factory or class
   placeShip(x, y, ship, orientation = 'h') {
+    if (orientation !== 'h' && orientation !== 'v') {
+      throw new Error('No valid orientation specified');
+    }
+
+    if (
+      x + ship.size > this.grid[0].length ||
+      y + ship.size > this.grid.length
+    ) {
+      throw new RangeError('The ship exceeded the grid');
+    }
+
     for (let i = 0; i < ship.size; i++) {
       if (orientation === 'h') {
         this.grid[y][x + i].occupied = true;
-      } else if (orientation === 'v') {
-        this.grid[y + i][x].occupied = true;
       } else {
-        throw new Error('No valid orientation specified');
+        this.grid[y + i][x].occupied = true;
       }
     }
   }
