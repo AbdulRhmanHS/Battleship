@@ -104,8 +104,38 @@ describe('Gameboard', () => {
       gameboard.placeShip(0, 0, ship, 'h');
 
       for (let i = 0; i < ship.size; i++) {
-        expect(gameboard.grid[0][i + 3].occupied).toBeFalsy();
+        expect(gameboard.grid[0][i + 3].ship).toBeNull();
       }
+    });
+
+    test('should push the ship to the class ships attribute array', () => {
+      const ship1 = new Ship(3);
+      const ship2 = new Ship(4);
+
+      expect(() => gameboard.placeShip(0, 0, ship1, 'h')).not.toThrow();
+      expect(() => gameboard.placeShip(0, 1, ship2, 'v')).not.toThrow();
+
+      expect(gameboard.ships[0]).toEqual(ship1);
+      expect(gameboard.ships[1]).toEqual(ship2);
+    });
+
+    test('should throw an error if ships collide', () => {
+      const ship1 = new Ship(3);
+      const ship2 = new Ship(4);
+
+      gameboard.placeShip(0, 0, ship1, 'h');
+      expect(() => gameboard.placeShip(1, 0, ship2, 'v')).toThrow(
+        new Error('Ships cannot collide')
+      );
+    });
+
+    test('should not place the same ship again', () => {
+      const ship = new Ship(3);
+
+      gameboard.placeShip(0, 0, ship, 'h');
+      expect(() => gameboard.placeShip(3, 4, ship, 'v')).toThrow(
+        new Error('Ship already exists')
+      );
     });
 
     test('should throw an error if the ship crosses the grid boundaries by 1 point horizontally', () => {
@@ -137,6 +167,19 @@ describe('Gameboard', () => {
 
       expect(() => gameboard.placeShip(0, 9, ship, 'v')).toThrow(
         new RangeError('The ship exceeded the grid')
+      );
+    });
+
+    test('should throw an error if the ships are more than 5', () => {
+      const myShips = [5, 4, 3, 3, 2, 2].map((val) => new Ship(val));
+
+      gameboard.placeShip(0, 0, myShips[0], 'h');
+      gameboard.placeShip(1, 3, myShips[1], 'h');
+      gameboard.placeShip(2, 2, myShips[2], 'h');
+      gameboard.placeShip(5, 4, myShips[3], 'v');
+      gameboard.placeShip(3, 4, myShips[4], 'v');
+      expect(() => gameboard.placeShip(8, 2, myShips[5], 'v')).toThrow(
+        new Error('Maximum number of ships is 5')
       );
     });
   });
@@ -187,6 +230,40 @@ describe('Gameboard', () => {
       gameboard.receiveAttack(2, 0);
 
       expect(ship.isSunk()).toBeTruthy();
+    });
+  });
+
+  describe('reportSunkShips', () => {
+    test('should return true if all ships are destroyed', () => {
+      const myShips = [5, 4, 3, 3, 2].map((val) => new Ship(val));
+
+      gameboard.placeShip(0, 0, myShips[0], 'h');
+      gameboard.placeShip(1, 3, myShips[1], 'h');
+      gameboard.placeShip(2, 2, myShips[2], 'h');
+      gameboard.placeShip(5, 4, myShips[3], 'v');
+      gameboard.placeShip(3, 4, myShips[4], 'v');
+
+      for (const ship of myShips) {
+        for (let i = 0; i < ship.size; i++) {
+          ship.hit();
+        }
+      }
+
+      expect(gameboard.reportSunkShips()).toBeTruthy();
+    });
+
+    test('should return false if not all ships are destroyed', () => {
+      const ship1 = new Ship(5);
+      const ship2 = new Ship(4);
+
+      gameboard.placeShip(0, 0, ship1, 'h');
+      gameboard.placeShip(1, 3, ship2, 'h');
+
+      for (let i = 0; i < ship1.size; i++) {
+        ship1.hit();
+      }
+
+      expect(gameboard.reportSunkShips()).toBeFalsy();
     });
   });
 });

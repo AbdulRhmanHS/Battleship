@@ -15,12 +15,11 @@ export class Ship {
   // DONE: Make isSunk function
   // Calculates whether a ship is considered sunk based on its length and the number of hits it has received
   isSunk() {
-    this.destroyed = this.hitNum === this.size;
-    return this.destroyed;
+    return this.hitNum >= this.size;
   }
 }
 
-// TODO: Make the Gameboard class
+// DONE: Make the Gameboard class
 export class Gameboard {
   constructor(x, y) {
     this.grid = [...Array(y)].map(() =>
@@ -30,9 +29,12 @@ export class Gameboard {
         ship: null,
       }))
     );
+
+    this.ships = [];
   }
 
   // DONE: Make the function throw an error if the ship length exceeds the grid layout
+  // DONE: Prevent ships collision
   // Places ships at specific coordinates by calling the ship factory or class
   placeShip(x, y, ship, orientation = 'h') {
     if (orientation !== 'h' && orientation !== 'v') {
@@ -47,11 +49,21 @@ export class Gameboard {
     }
 
     for (let i = 0; i < ship.size; i++) {
-      if (orientation === 'h') {
+      if (orientation === 'h' && !this.grid[y][x + i].ship) {
         this.grid[y][x + i].ship = ship;
-      } else {
+      } else if (orientation === 'v' && !this.grid[y + i][x].ship) {
         this.grid[y + i][x].ship = ship;
+      } else {
+        throw new Error('Ships cannot collide');
       }
+    }
+
+    if (this.ships.length < 5 && !this.ships.includes(ship)) {
+      this.ships.push(ship);
+    } else if (this.ships.includes(ship)) {
+      throw new Error('Ship already exists');
+    } else {
+      throw new Error('Maximum number of ships is 5');
     }
   }
 
@@ -70,9 +82,13 @@ export class Gameboard {
     }
   }
 
-  // TODO: Make reportSunkShips function
+  // DONE: Make reportSunkShips function
   // Reports whether or not all of the gameboard ships have been sunk.
-  reportSunkShips() {}
+  reportSunkShips() {
+    return this.ships.every((ship) => {
+      return ship.isSunk();
+    });
+  }
 }
 
 // TODO: Make player class
