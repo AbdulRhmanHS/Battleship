@@ -1,4 +1,4 @@
-import { Ship, Gameboard } from './game';
+import { Ship, Gameboard, Player, realPlayer, computerPlayer } from './game';
 
 describe('Ship', () => {
   describe('hit', () => {
@@ -72,6 +72,7 @@ describe('Gameboard', () => {
     });
   });
 
+  // DONE: Check if the ship collision error leaves the remaining not collided parts of the ship
   describe('placeShip', () => {
     test('should throw an Error when specifying a wrong orientation', () => {
       const ship = new Ship(3);
@@ -127,6 +128,22 @@ describe('Gameboard', () => {
       expect(() => gameboard.placeShip(1, 0, ship2, 'v')).toThrow(
         new Error('Ships cannot collide')
       );
+    });
+
+    test('Check if the ship collision error does not leave the remaining not collided parts of the ship', () => {
+      const ship1 = new Ship(3);
+      const ship2 = new Ship(4);
+
+      gameboard.placeShip(4, 0, ship1, 'h');
+
+      try {
+        gameboard.placeShip(2, 0, ship2, 'h');
+      } catch {
+        // We intentionally catch and ignore the error here so the test can continue!
+      }
+
+      expect(gameboard.grid[0][2].ship).toBeNull();
+      expect(gameboard.grid[0][3].ship).toBeNull();
     });
 
     test('should not place the same ship again', () => {
@@ -264,6 +281,118 @@ describe('Gameboard', () => {
       }
 
       expect(gameboard.reportSunkShips()).toBeFalsy();
+    });
+  });
+});
+
+// DONE: Each player has 5 ships
+// DONE: Real Player attack
+// DONE: Real Player ship positioning
+// DONE: Computer random attack
+// DONE: Computer auto ship positioning
+
+describe('Player', () => {
+  let player;
+  let computer;
+
+  beforeEach(() => {
+    player = new Player(realPlayer);
+    computer = new Player(computerPlayer);
+  });
+
+  test('Each player should have 5 ships', () => {
+    expect(player.ships.length).toEqual(5);
+    expect(computer.ships.length).toEqual(5);
+  });
+
+  describe('Real Player attack', () => {
+    test('Should attack the opponent in the specified cell and mark the cell as missed', () => {
+      player.attack(5, 5, computer);
+
+      expect(computer.board.grid[5][5].missed).toBeTruthy();
+      expect(computer.board.grid[5][5].hit).toBeFalsy();
+    });
+
+    test('Should mark the ship as hit if it got a hit and increase its hit number', () => {
+      computer.board.placeShip(0, 0, computer.ships[0], 'h');
+      player.attack(0, 0, computer);
+
+      expect(computer.board.grid[0][0].hit).toBeTruthy();
+      expect(computer.board.grid[5][5].missed).toBeFalsy();
+      expect(computer.ships[0].hitNum).toEqual(1);
+    });
+  });
+
+  describe('Real Player positionShip', () => {
+    test('Should put the ship in the specified position', () => {
+      player.positionShip(0, 0, player.ships[0], 'v');
+
+      for (let i = 0; i < 5; i++) {
+        expect(player.board.grid[i][0].ship).toEqual(player.ships[0]);
+      }
+
+      expect(player.board.grid[5][0].ship).toBeNull();
+    });
+  });
+
+  describe('Computer randomAttack', () => {
+    const getAttackedCells = (grid) => {
+      let attackedCells = 0;
+
+      grid.forEach((row) =>
+        row.forEach((cell) => {
+          if (cell.missed || cell.hit) attackedCells++;
+        })
+      );
+
+      return attackedCells;
+    };
+
+    test('Should hit the player once', () => {
+      computer.randomAttack(player);
+
+      expect(getAttackedCells(player.board.grid)).toEqual(1);
+    });
+
+    test('Should hit the player more than once', () => {
+      for (let i = 0; i < 20; i++) {
+        computer.randomAttack(player);
+      }
+
+      expect(getAttackedCells(player.board.grid)).toEqual(20);
+    });
+
+    test('Should not exceed 100 hits', () => {
+      for (let i = 0; i < 200; i++) {
+        computer.randomAttack(player);
+      }
+
+      expect(getAttackedCells(player.board.grid)).toEqual(100);
+    });
+  });
+
+  describe('Computer autoPositionShips', () => {
+    test('Should put all the 5 ships in the grid', () => {
+      computer.autoPositionShips();
+
+      expect(computer.board.ships.length).toEqual(5);
+    });
+
+    test('autoPositionShips generates unique, randomized ship layouts for different players', () => {
+      const computer1 = new Player(computerPlayer);
+      const computer2 = new Player(computerPlayer);
+
+      computer1.autoPositionShips();
+      computer2.autoPositionShips();
+
+      const layout1 = computer1.board.grid.map((row) =>
+        row.map((cell) => (cell.ship ? cell.ship.size : null))
+      );
+      const layout2 = computer2.board.grid.map((row) =>
+        row.map((cell) => (cell.ship ? cell.ship.size : null))
+      );
+
+      expect(layout1).not.toEqual(layout2);
     });
   });
 });

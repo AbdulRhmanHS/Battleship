@@ -37,34 +37,42 @@ export class Gameboard {
   // DONE: Prevent ships collision
   // Places ships at specific coordinates by calling the ship factory or class
   placeShip(x, y, ship, orientation = 'h') {
+    // Error handling
     if (orientation !== 'h' && orientation !== 'v') {
       throw new Error('No valid orientation specified');
     }
-
     if (
       x + ship.size > this.grid[0].length ||
       y + ship.size > this.grid.length
     ) {
       throw new RangeError('The ship exceeded the grid');
     }
+    if (this.ships.includes(ship)) {
+      throw new Error('Ship already exists');
+    }
+    if (this.ships.length >= 5) {
+      throw new Error('Maximum number of ships is 5');
+    }
 
+    // Scan the path for collision
     for (let i = 0; i < ship.size; i++) {
-      if (orientation === 'h' && !this.grid[y][x + i].ship) {
-        this.grid[y][x + i].ship = ship;
-      } else if (orientation === 'v' && !this.grid[y + i][x].ship) {
-        this.grid[y + i][x].ship = ship;
-      } else {
+      if (orientation === 'h' && this.grid[y][x + i].ship) {
+        throw new Error('Ships cannot collide');
+      } else if (orientation === 'v' && this.grid[y + i][x].ship) {
         throw new Error('Ships cannot collide');
       }
     }
 
-    if (this.ships.length < 5 && !this.ships.includes(ship)) {
-      this.ships.push(ship);
-    } else if (this.ships.includes(ship)) {
-      throw new Error('Ship already exists');
-    } else {
-      throw new Error('Maximum number of ships is 5');
+    // Final placement and tracking
+    for (let i = 0; i < ship.size; i++) {
+      if (orientation === 'h') {
+        this.grid[y][x + i].ship = ship;
+      } else {
+        this.grid[y + i][x].ship = ship;
+      }
     }
+
+    this.ships.push(ship);
   }
 
   // DONE: Make receiveAttack function
@@ -91,9 +99,75 @@ export class Gameboard {
   }
 }
 
-// TODO: Make player class
+// DONE: Make player class
 // There will be two types of players in the game, ‘real’ players and ‘computer’ players.
 // Each player object should contain its own gameboard.
 export class Player {
-  constructor() {}
+  constructor(type) {
+    Object.assign(this, type);
+    this.board = new Gameboard(10, 10);
+
+    // Ships
+    this.ships = [
+      new Ship(5),
+      new Ship(4),
+      new Ship(3),
+      new Ship(3),
+      new Ship(2),
+    ];
+
+    // Track already hit cells for computer
+    this.alreadyHit = new Set();
+  }
 }
+
+// Player types
+export const realPlayer = {
+  attack(x, y, opponent) {
+    opponent.board.receiveAttack(x, y);
+  },
+
+  positionShip(x, y, ship, shipOrientation) {
+    this.board.placeShip(x, y, ship, shipOrientation);
+  },
+};
+
+export const computerPlayer = {
+  // DONE: Make randomAttack function for the computer player
+  randomAttack(player) {
+    let x = Math.floor(Math.random() * 10);
+    let y = Math.floor(Math.random() * 10);
+
+    while (this.alreadyHit.has(`${x},${y}`) && this.alreadyHit.size < 100) {
+      x = Math.floor(Math.random() * 10);
+      y = Math.floor(Math.random() * 10);
+    }
+
+    player.board.receiveAttack(x, y);
+    this.alreadyHit.add(`${x},${y}`);
+  },
+
+  // DONE: Make autoPlaceShip function for the computer player
+  autoPositionShips() {
+    const orientations = ['h', 'v'];
+
+    for (const ship of this.ships) {
+      let isPlaced = false;
+
+      while (!isPlaced) {
+        const x = Math.floor(Math.random() * 10);
+        const y = Math.floor(Math.random() * 10);
+
+        const randomIndex = Math.floor(Math.random() * orientations.length);
+        const randomOrientation = orientations[randomIndex];
+
+        try {
+          this.board.placeShip(x, y, ship, randomOrientation);
+          isPlaced = true;
+        } catch {
+          // Intentionally ignore placement errors to force the while-loop to retry
+        }
+      }
+    }
+  },
+};
