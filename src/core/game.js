@@ -171,3 +171,35 @@ export const computerPlayer = {
     }
   },
 };
+
+// DONE: Make a game class
+// It should be able to specify game type (e.g. Player vs Computer or Player vs Player)
+// It should record the current battle details until anyone wins
+// When it detects that all ships of any player are sunk, it should report the winning player
+export class Game {
+  constructor(type) {
+    Object.assign(this, type());
+    this.winner = null;
+  }
+
+  getWinner() {
+    if (this.player1.board.reportSunkShips()) {
+      this.winner = this.player2;
+    } else if (this.player2.board.reportSunkShips()) {
+      this.winner = this.player1;
+    }
+
+    return this.winner;
+  }
+}
+
+// Game modes
+export const playerVsComputer = () => ({
+  player1: new Player(realPlayer),
+  player2: new Player(computerPlayer),
+});
+
+export const playerVsPlayer = () => ({
+  player1: new Player(realPlayer),
+  player2: new Player(realPlayer),
+});

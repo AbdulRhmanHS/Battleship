@@ -1,4 +1,12 @@
-import { Ship, Gameboard, Player, realPlayer, computerPlayer } from './game';
+import {
+  Ship,
+  Gameboard,
+  Player,
+  realPlayer,
+  computerPlayer,
+  Game,
+  playerVsPlayer,
+} from './game';
 
 describe('Ship', () => {
   describe('hit', () => {
@@ -394,5 +402,33 @@ describe('Player', () => {
 
       expect(layout1).not.toEqual(layout2);
     });
+  });
+});
+
+describe('Game', () => {
+  test('should record the game details', () => {
+    const game = new Game(playerVsPlayer);
+
+    game.player1.positionShip(0, 0, game.player1.ships[0], 'h');
+    game.player2.positionShip(0, 0, game.player2.ships[0], 'h');
+
+    game.player1.attack(0, 0, game.player2);
+    game.player2.attack(1, 1, game.player1);
+
+    expect(game.player2.board.grid[0][0].hit).toBeTruthy();
+    expect(game.player2.board.grid[0][1].hit).toBeFalsy();
+    expect(game.player1.board.grid[1][1].missed).toBeTruthy();
+    expect(game.player1.board.grid[1][2].missed).toBeFalsy();
+  });
+
+  test('should report the winning player', () => {
+    const game = new Game(playerVsPlayer);
+
+    game.player1.positionShip(0, 0, game.player1.ships[0], 'h');
+    game.player2.positionShip(0, 0, game.player2.ships[4], 'h');
+    game.player1.attack(0, 0, game.player2);
+    game.player1.attack(1, 0, game.player2);
+
+    expect(game.getWinner()).toBe(game.player1);
   });
 });
