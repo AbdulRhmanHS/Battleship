@@ -1,0 +1,24 @@
+:root {
+  --btn-height: 15px;
+  --btn-width: 122px;
+}
+.game-window {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+
+.menu button {
+  height: calc(5 * var(--btn-height));
+  width: calc(5 * var(--btn-width));
+  font-size: 1rem;
+}
