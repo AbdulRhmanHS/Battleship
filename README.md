@@ -43,6 +43,6 @@ grid representing the sea, with only one shot per turn
 ## CODING PROCEDURE
 
 - [x] Start making the game implicitly by making each function and testing it.
-- [ ] Make some simple Tertis-game UI of it.
+- [x] Make some simple Tertis-game UI of it.
 - [ ] Apply the mechanics till the game reaches near final development.
 - [ ] Make better UI for the menu and the ships and the HUD.

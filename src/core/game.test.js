@@ -154,6 +154,12 @@ describe('Gameboard', () => {
       expect(gameboard.grid[0][3].ship).toBeNull();
     });
 
+    test('should throw an error when no ship is chosen', () => {
+      expect(() => gameboard.placeShip(0, 0, null, 'h')).toThrow(
+        new Error('Choose a ship first')
+      );
+    });
+
     test('should not place the same ship again', () => {
       const ship = new Ship(3);
 
@@ -206,6 +212,57 @@ describe('Gameboard', () => {
       expect(() => gameboard.placeShip(8, 2, myShips[5], 'v')).toThrow(
         new Error('Maximum number of ships is 5')
       );
+    });
+  });
+
+  describe('removeShip', () => {
+    test('should remove one ship from the array', () => {
+      const ship = new Ship(4);
+      gameboard.placeShip(0, 0, ship, 'h');
+      gameboard.removeShip(ship);
+
+      expect(gameboard.ships.includes(ship)).toBeFalsy();
+    });
+
+    test('should remove one ship from the grid', () => {
+      const ship = new Ship(4);
+      gameboard.placeShip(0, 0, ship, 'h');
+      gameboard.removeShip(ship);
+
+      for (let i = 0; i < 4; i++) {
+        expect(gameboard.grid[0][i].ship).toBeNull();
+      }
+    });
+
+    test('should remove one ship and leave the other', () => {
+      const ship1 = new Ship(4);
+      const ship2 = new Ship(3);
+      gameboard.placeShip(0, 0, ship1, 'h');
+      gameboard.placeShip(0, 1, ship2, 'h');
+      gameboard.removeShip(ship1);
+
+      for (let i = 0; i < 4; i++) {
+        expect(gameboard.grid[0][i].ship).toBeNull();
+      }
+
+      for (let i = 0; i < 3; i++) {
+        expect(gameboard.grid[1][i].ship).toEqual(ship2);
+      }
+
+      expect(gameboard.ships.includes(ship1)).toBeFalsy();
+      expect(gameboard.ships.includes(ship2)).toBeTruthy();
+    });
+
+    test('should return the coordinates of the ship', () => {
+      const ship = new Ship(4);
+      gameboard.placeShip(0, 0, ship, 'h');
+
+      expect(gameboard.removeShip(ship)).toEqual([
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 2, y: 0 },
+        { x: 3, y: 0 },
+      ]);
     });
   });
 

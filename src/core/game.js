@@ -1,6 +1,7 @@
 export class Ship {
-  constructor(length) {
+  constructor(length, name = '') {
     this.size = length;
+    this.name = name;
     this.hitNum = 0;
     this.destroyed = false;
   }
@@ -41,14 +42,17 @@ export class Gameboard {
     if (orientation !== 'h' && orientation !== 'v') {
       throw new Error('No valid orientation specified');
     }
-    if (
-      x + ship.size > this.grid[0].length ||
-      y + ship.size > this.grid.length
-    ) {
-      throw new RangeError('The ship exceeded the grid');
+    if (!ship) {
+      throw new Error('Choose a ship first');
     }
     if (this.ships.includes(ship)) {
       throw new Error('Ship already exists');
+    }
+    if (
+      (x + ship.size > this.grid[0].length && orientation === 'h') ||
+      (y + ship.size > this.grid.length && orientation === 'v')
+    ) {
+      throw new RangeError('The ship exceeded the grid');
     }
     if (this.ships.length >= 5) {
       throw new Error('Maximum number of ships is 5');
@@ -73,6 +77,25 @@ export class Gameboard {
     }
 
     this.ships.push(ship);
+  }
+
+  removeShip(ship) {
+    let shipCoordinates = [];
+    // Remove it from the array
+    const index = this.ships.indexOf(ship);
+    if (index !== -1) this.ships.splice(index, 1);
+
+    // Remove it from the grid
+    for (let i = 0; i < 10; i++) {
+      for (let j = 0; j < 10; j++) {
+        if (this.grid[i][j].ship === ship) {
+          this.grid[i][j].ship = null;
+          shipCoordinates.push({ x: j, y: i });
+        }
+      }
+    }
+
+    return shipCoordinates;
   }
 
   // DONE: Make receiveAttack function
@@ -109,11 +132,11 @@ export class Player {
 
     // Ships
     this.ships = [
-      new Ship(5),
-      new Ship(4),
-      new Ship(3),
-      new Ship(3),
-      new Ship(2),
+      new Ship(5, 'Carrier'),
+      new Ship(4, 'Battleship'),
+      new Ship(3, 'Cruiser'),
+      new Ship(3, 'Submarine'),
+      new Ship(2, 'Destroyer'),
     ];
 
     // Track already hit cells for computer
