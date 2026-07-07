@@ -218,11 +218,13 @@ export class Game {
 
 // Game modes
 export const playerVsComputer = () => ({
+  type: 'Player VS Computer',
   player1: new Player(realPlayer),
   player2: new Player(computerPlayer),
 });
 
 export const playerVsPlayer = () => ({
+  type: 'Player VS Player',
   player1: new Player(realPlayer),
   player2: new Player(realPlayer),
 });

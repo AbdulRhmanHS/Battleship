@@ -1,4 +1,5 @@
 import { createMenu } from './menuUI';
+import { createGame } from './gameUI';
 
 // DONE: Create a condition for only one player to place ships (Player VS Computer)
 // DONE: Make the ships appear on the screen
@@ -6,7 +7,9 @@ import { createMenu } from './menuUI';
 // DONE: Make the orientation appear on the screen
 // DONE: Add a way to remove the ship
 // DONE: Make the ship appear before placement on hovering
+// DONE: Make a start game button and apply its function
 // TODO: Create a condition for two players to place their ships (Player VS Player)
+
 export function createPositioningWindow(gameWindow, gameType) {
   gameWindow.replaceChildren();
 
@@ -26,7 +29,7 @@ export function createPositioningWindow(gameWindow, gameType) {
     shipsBox,
     orientationBox
   );
-  const buttons = createButtons(gameWindow);
+  const buttons = createButtons(gameWindow, gameType, dialogue);
 
   positioningWindow.append(
     header,
@@ -240,21 +243,25 @@ function handleShipHoverEffect(
   }
 }
 
-function createButtons(gameWindow) {
+function createButtons(gameWindow, gameType, dialogue) {
   const buttonsBox = document.createElement('div');
   buttonsBox.classList.add('buttons-box');
 
-  const startGameBtn = createStartGameBtn();
+  const startGameBtn = createStartGameBtn(gameWindow, gameType, dialogue);
   const returnBtn = createReturnBtn(gameWindow);
 
   buttonsBox.append(returnBtn, startGameBtn);
   return buttonsBox;
 }
 
-function createStartGameBtn() {
+function createStartGameBtn(gameWindow, gameType, dialogue) {
   const btn = document.createElement('button');
   btn.classList.add('start-game-btn');
   btn.textContent = 'Start Game';
+
+  btn.addEventListener('click', () =>
+    createGame(gameWindow, gameType, dialogue)
+  );
 
   return btn;
 }
