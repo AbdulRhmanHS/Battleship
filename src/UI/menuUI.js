@@ -26,7 +26,11 @@ function addPlayerVsComputerBtn(gameWindow) {
   const btn = document.createElement('button');
   btn.classList.add('player-vs-computer-button');
 
+  // Auto computer choice
   const gameType = new Game(playerVsComputer);
+  gameType.player2.autoPositionShips();
+
+  // Player choice
   btn.addEventListener('click', () =>
     createPositioningWindow(gameWindow, gameType)
   );

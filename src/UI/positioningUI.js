@@ -123,7 +123,6 @@ function createGrid(
     for (let j = 0; j < 10; j++) {
       const gridCell = document.createElement('div');
       gridCell.classList.add('grid-cell');
-      gridCell.data = gameType.player1.board.grid[i][j];
       gridCell.dataset.row = i;
       gridCell.dataset.col = j;
       gridBox.append(gridCell);
