@@ -168,6 +168,8 @@ export const computerPlayer = {
 
     player.board.receiveAttack(x, y);
     this.alreadyHit.add(`${x},${y}`);
+
+    return [x, y];
   },
 
   // DONE: Make autoPlaceShip function for the computer player
