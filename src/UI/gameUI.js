@@ -6,9 +6,9 @@
 // DONE: Hide the ships of the opponent's grid
 // DONE: Make different colors for a hit and a miss
 // DONE: Make the computer take turn
-// TODO: Make the dialogue update with each hit
-// TODO: Output the game condition after the game is over
-// TODO: Make the grid not clickable after the game is over
+// DONE: Make the dialogue update with each hit
+// DONE: Output the game condition after the game is over
+// DONE: Make the grid not clickable after the game is over
 // TODO: Make a button to return to the menu
 // TODO: Make the player vs player game mode
 
@@ -34,6 +34,7 @@ export function createGame(gameWindow, gameType, dialogue) {
 
 function createHeader(gameType) {
   const header = document.createElement('h1');
+  header.classList.add('game-header');
   header.textContent = gameType.type;
 
   return header;
@@ -41,6 +42,7 @@ function createHeader(gameType) {
 
 function createGameText() {
   const text = document.createElement('p');
+  text.classList.add('game-text');
   text.textContent = 'Make your first hit';
 
   return text;
@@ -106,30 +108,78 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
 
     // 4. Return the clicking again after the time ends
     gridBox.addEventListener('click', handler);
-  }, 1500);
+  }, 500); // TODO: Change this time after finishing the game
 }
 
 function playerAttackLogic(e, gameType) {
   const x = Number(e.target.dataset.col);
   const y = Number(e.target.dataset.row);
+  const gameText = document.querySelector('.game-text');
+  const hitLines = [
+    'Direct hit! The enemy hull is breached!',
+    "Boom! That's a confirmed strike on the target.",
+    'Smoke on the horizon! You knocked out a section.',
+    'Target acquired and compromised! Keep the pressure on.',
+  ];
+  const missLines = [
+    'Splash! Just an expensive way to wake up the fish.',
+    'Nothing but open ocean. Adjust your coordinates.',
+    'A swing and a miss! The enemy remains unscathed.',
+    "Shell tracked... but it's a wide miss.",
+  ];
+  const randomIndex = Math.floor(Math.random() * 4);
+
+  if (gameType.getWinner()) return;
 
   gameType.player1.attack(x, y, gameType.player2);
-  if (gameType.player2.board.grid[y][x].hit) e.target.classList.add('hit');
-  if (gameType.player2.board.grid[y][x].missed)
+  if (gameType.player2.board.grid[y][x].hit) {
+    e.target.classList.add('hit');
+    gameText.textContent = hitLines[randomIndex];
+  }
+  if (gameType.player2.board.grid[y][x].missed) {
     e.target.classList.add('missed');
+    gameText.textContent = missLines[randomIndex];
+  }
+  if (gameType.getWinner()) {
+    gameText.textContent = `${gameType.getWinner().name} Wins!`;
+  }
 }
 
 function computerAttackLogic(gameType) {
-  const coordinates = gameType.player2.randomAttack(gameType.player1);
   const gridBox = document.querySelector('.grid-box:has(.player1-cell)');
+  const gameText = document.querySelector('.game-text');
+  const hitLines = [
+    "Warning: We've been hit! Assess the damage!",
+    'Alert! The computer managed to find our hull!',
+    'Direct impact sustained! Engineering, report!',
+    "Ouch! The enemy's radar is locking onto us.",
+  ];
+  const missLines = [
+    "Close one! The enemy's shells splashed harmlessly nearby.",
+    "They're firing blind! No damage sustained.",
+    "A swing and a miss from the AI. We're safe... for now.",
+    'Radar reports a clean miss! Keep moving!',
+  ];
+  const randomIndex = Math.floor(Math.random() * 4);
+
+  if (gameType.getWinner()) return;
+
+  const coordinates = gameType.player2.randomAttack(gameType.player1);
   const targetCell = gridBox.querySelector(
     `[data-row="${coordinates[1]}"][data-col="${coordinates[0]}"]`
   );
 
-  if (gameType.player1.board.grid[coordinates[1]][coordinates[0]].hit)
+  if (gameType.player1.board.grid[coordinates[1]][coordinates[0]].hit) {
     targetCell.classList.add('hit');
-  if (gameType.player1.board.grid[coordinates[1]][coordinates[0]].missed)
+    gameText.textContent = hitLines[randomIndex];
+  }
+  if (gameType.player1.board.grid[coordinates[1]][coordinates[0]].missed) {
     targetCell.classList.add('missed');
+    gameText.textContent = missLines[randomIndex];
+  }
+  if (gameType.getWinner()) {
+    gameText.textContent = `${gameType.getWinner().name} Wins!`;
+  }
 }
 
 function createButtons() {}

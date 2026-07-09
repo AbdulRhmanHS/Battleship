@@ -126,8 +126,9 @@ export class Gameboard {
 // There will be two types of players in the game, ‘real’ players and ‘computer’ players.
 // Each player object should contain its own gameboard.
 export class Player {
-  constructor(type) {
+  constructor(type, name = '') {
     Object.assign(this, type);
+    this.name = name;
     this.board = new Gameboard(10, 10);
 
     // Ships
@@ -221,12 +222,12 @@ export class Game {
 // Game modes
 export const playerVsComputer = () => ({
   type: 'Player VS Computer',
-  player1: new Player(realPlayer),
-  player2: new Player(computerPlayer),
+  player1: new Player(realPlayer, 'Player 1'),
+  player2: new Player(computerPlayer, 'Computer'),
 });
 
 export const playerVsPlayer = () => ({
   type: 'Player VS Player',
-  player1: new Player(realPlayer),
-  player2: new Player(realPlayer),
+  player1: new Player(realPlayer, 'Player 1'),
+  player2: new Player(realPlayer, 'Player 2'),
 });
