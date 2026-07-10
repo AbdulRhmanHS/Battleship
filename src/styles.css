@@ -24,15 +24,17 @@
   font-size: 1rem;
 }
 
-.positioning-window {
+.positioning-window,
+.battle-window {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
 }
 
-.dialogue {
+.error-text {
   color: red;
+  min-height: 20px;
 }
 
 .ships-box {
@@ -68,7 +70,9 @@
   height: 500px;
 }
 
-.grid-cell {
+.grid-cell,
+.player1-cell,
+.player2-cell {
   background-color: rgb(33, 114, 255);
 }
 
@@ -84,4 +88,24 @@
 
 .ship-hover {
   background-color: rgb(140, 160, 193);
+}
+
+.battlefield {
+  display: flex;
+  gap: 30px;
+}
+
+.hit {
+  background-color: red;
+}
+
+.missed {
+  background-color: darkblue;
+}
+
+.dialog-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
 }

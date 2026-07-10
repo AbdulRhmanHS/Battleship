@@ -126,8 +126,9 @@ export class Gameboard {
 // There will be two types of players in the game, ‘real’ players and ‘computer’ players.
 // Each player object should contain its own gameboard.
 export class Player {
-  constructor(type) {
+  constructor(type, name = '') {
     Object.assign(this, type);
+    this.name = name;
     this.board = new Gameboard(10, 10);
 
     // Ships
@@ -168,6 +169,8 @@ export const computerPlayer = {
 
     player.board.receiveAttack(x, y);
     this.alreadyHit.add(`${x},${y}`);
+
+    return [x, y];
   },
 
   // DONE: Make autoPlaceShip function for the computer player
@@ -218,11 +221,13 @@ export class Game {
 
 // Game modes
 export const playerVsComputer = () => ({
-  player1: new Player(realPlayer),
-  player2: new Player(computerPlayer),
+  type: 'Player VS Computer',
+  player1: new Player(realPlayer, 'Player 1'),
+  player2: new Player(computerPlayer, 'Computer'),
 });
 
 export const playerVsPlayer = () => ({
-  player1: new Player(realPlayer),
-  player2: new Player(realPlayer),
+  type: 'Player VS Player',
+  player1: new Player(realPlayer, 'Player 1'),
+  player2: new Player(realPlayer, 'Player 2'),
 });

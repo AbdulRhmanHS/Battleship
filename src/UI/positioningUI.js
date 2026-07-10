@@ -1,4 +1,5 @@
 import { createMenu } from './menuUI';
+import { createGame } from './gameUI';
 
 // DONE: Create a condition for only one player to place ships (Player VS Computer)
 // DONE: Make the ships appear on the screen
@@ -6,7 +7,9 @@ import { createMenu } from './menuUI';
 // DONE: Make the orientation appear on the screen
 // DONE: Add a way to remove the ship
 // DONE: Make the ship appear before placement on hovering
+// DONE: Make a start game button and apply its function
 // TODO: Create a condition for two players to place their ships (Player VS Player)
+
 export function createPositioningWindow(gameWindow, gameType) {
   gameWindow.replaceChildren();
 
@@ -16,21 +19,21 @@ export function createPositioningWindow(gameWindow, gameType) {
   positioningWindow.classList.add('positioning-window');
 
   const header = createHeader();
-  const dialogue = createDialogue();
+  const errorText = createErrorText();
   const shipsBox = createShipsBox(gameType, placementState);
   const orientationBox = createOrientationBox();
   const grid = createGrid(
     gameType,
     placementState,
-    dialogue,
+    errorText,
     shipsBox,
     orientationBox
   );
-  const buttons = createButtons(gameWindow);
+  const buttons = createButtons(gameWindow, gameType, errorText);
 
   positioningWindow.append(
     header,
-    dialogue,
+    errorText,
     shipsBox,
     orientationBox,
     grid,
@@ -46,9 +49,10 @@ function createHeader() {
   return header;
 }
 
-function createDialogue() {
+function createErrorText() {
   const text = document.createElement('p');
-  text.classList.add('dialogue');
+  text.classList.add('error-text');
+  text.textContent = '';
   return text;
 }
 
@@ -109,7 +113,7 @@ function createOrientationBox() {
 function createGrid(
   gameType,
   placementState,
-  dialogue,
+  errorText,
   shipsBox,
   orientationBox
 ) {
@@ -120,7 +124,6 @@ function createGrid(
     for (let j = 0; j < 10; j++) {
       const gridCell = document.createElement('div');
       gridCell.classList.add('grid-cell');
-      gridCell.data = gameType.player1.board.grid[i][j];
       gridCell.dataset.row = i;
       gridCell.dataset.col = j;
       gridBox.append(gridCell);
@@ -134,7 +137,7 @@ function createGrid(
       e,
       gameType,
       placementState,
-      dialogue,
+      errorText,
       shipsBox,
       gridBox,
       selectEl
@@ -156,7 +159,7 @@ function placeChosenShip(
   e,
   gameType,
   placementState,
-  dialogue,
+  errorText,
   shipsBox,
   gridBox,
   selectEl
@@ -171,7 +174,7 @@ function placeChosenShip(
 
   // DONE: Update the memory data
   try {
-    dialogue.replaceChildren();
+    errorText.replaceChildren();
     gameType.player1.positionShip(startCol, startRow, ship, selectEl.value);
 
     for (let k = 0; k < ship.size; k++) {
@@ -195,7 +198,7 @@ function placeChosenShip(
     placementState.selectedShip = null;
     placementState.shipIndex = null;
   } catch (error) {
-    dialogue.textContent = error.message;
+    errorText.textContent = error.message;
   }
 }
 
@@ -240,21 +243,25 @@ function handleShipHoverEffect(
   }
 }
 
-function createButtons(gameWindow) {
+function createButtons(gameWindow, gameType, errorText) {
   const buttonsBox = document.createElement('div');
   buttonsBox.classList.add('buttons-box');
 
-  const startGameBtn = createStartGameBtn();
+  const startGameBtn = createStartGameBtn(gameWindow, gameType, errorText);
   const returnBtn = createReturnBtn(gameWindow);
 
   buttonsBox.append(returnBtn, startGameBtn);
   return buttonsBox;
 }
 
-function createStartGameBtn() {
+function createStartGameBtn(gameWindow, gameType, errorText) {
   const btn = document.createElement('button');
   btn.classList.add('start-game-btn');
   btn.textContent = 'Start Game';
+
+  btn.addEventListener('click', () =>
+    createGame(gameWindow, gameType, errorText)
+  );
 
   return btn;
 }
