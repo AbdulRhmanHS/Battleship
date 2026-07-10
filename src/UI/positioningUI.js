@@ -8,9 +8,9 @@ import { createGame } from './gameUI';
 // DONE: Add a way to remove the ship
 // DONE: Make the ship appear before placement on hovering
 // DONE: Make a start game button and apply its function
-// TODO: Create a condition for two players to place their ships (Player VS Player)
+// DONE: Create a condition for two players to place their ships (Player VS Player)
 
-export function createPositioningWindow(gameWindow, gameType) {
+export function createPositioningWindow(gameWindow, gameType, player) {
   gameWindow.replaceChildren();
 
   const placementState = { selectedShip: null, shipIndex: null };
@@ -20,10 +20,10 @@ export function createPositioningWindow(gameWindow, gameType) {
 
   const header = createHeader();
   const errorText = createErrorText();
-  const shipsBox = createShipsBox(gameType, placementState);
+  const shipsBox = createShipsBox(player, placementState);
   const orientationBox = createOrientationBox();
   const grid = createGrid(
-    gameType,
+    player,
     placementState,
     errorText,
     shipsBox,
@@ -56,11 +56,11 @@ function createErrorText() {
   return text;
 }
 
-function createShipsBox(gameType, placementState) {
+function createShipsBox(player, placementState) {
   const box = document.createElement('div');
   box.classList.add('ships-box');
 
-  gameType.player1.ships.forEach((ship, index) => {
+  player.ships.forEach((ship, index) => {
     const shipButton = document.createElement('button');
     shipButton.classList.add('ship-button');
     shipButton.dataset.index = index;
@@ -79,7 +79,7 @@ function createShipsBox(gameType, placementState) {
         shipButton.classList.add('ship-selected');
       } else {
         shipButton.classList.remove('placed-ship');
-        removeChosenShip(ship, gameType.player1);
+        removeChosenShip(ship, player);
       }
     });
 
@@ -111,7 +111,7 @@ function createOrientationBox() {
 }
 
 function createGrid(
-  gameType,
+  player,
   placementState,
   errorText,
   shipsBox,
@@ -135,7 +135,7 @@ function createGrid(
   gridBox.addEventListener('click', (e) =>
     placeChosenShip(
       e,
-      gameType,
+      player,
       placementState,
       errorText,
       shipsBox,
@@ -157,7 +157,7 @@ function createGrid(
 
 function placeChosenShip(
   e,
-  gameType,
+  player,
   placementState,
   errorText,
   shipsBox,
@@ -175,7 +175,7 @@ function placeChosenShip(
   // DONE: Update the memory data
   try {
     errorText.replaceChildren();
-    gameType.player1.positionShip(startCol, startRow, ship, selectEl.value);
+    player.positionShip(startCol, startRow, ship, selectEl.value);
 
     for (let k = 0; k < ship.size; k++) {
       const row = selectEl.value === 'h' ? startRow : startRow + k;
@@ -247,10 +247,20 @@ function createButtons(gameWindow, gameType, errorText) {
   const buttonsBox = document.createElement('div');
   buttonsBox.classList.add('buttons-box');
 
-  const startGameBtn = createStartGameBtn(gameWindow, gameType, errorText);
-  const returnBtn = createReturnBtn(gameWindow);
+  if (
+    gameType.type === 'Player VS Player' &&
+    gameType.player1.board.ships.length !== 5
+  ) {
+    const nextPlayerBtn = createNextPlayerBtn(gameWindow, gameType);
+    const returnBtn = createReturnBtn(gameWindow);
 
-  buttonsBox.append(returnBtn, startGameBtn);
+    buttonsBox.append(returnBtn, nextPlayerBtn);
+  } else {
+    const startGameBtn = createStartGameBtn(gameWindow, gameType, errorText);
+    const returnBtn = createReturnBtn(gameWindow);
+
+    buttonsBox.append(returnBtn, startGameBtn);
+  }
   return buttonsBox;
 }
 
@@ -262,6 +272,24 @@ function createStartGameBtn(gameWindow, gameType, errorText) {
   btn.addEventListener('click', () =>
     createGame(gameWindow, gameType, errorText)
   );
+
+  return btn;
+}
+
+function createNextPlayerBtn(gameWindow, gameType) {
+  const btn = document.createElement('button');
+  btn.classList.add('next-player-btn');
+  btn.textContent = 'Next Player';
+
+  const errorText = document.querySelector('.error-text');
+
+  btn.addEventListener('click', () => {
+    if (gameType.player1.board.ships.length < 5) {
+      errorText.textContent = 'Place all the ships first';
+      return;
+    }
+    createPositioningWindow(gameWindow, gameType, gameType.player2);
+  });
 
   return btn;
 }

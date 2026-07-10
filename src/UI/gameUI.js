@@ -3,20 +3,20 @@ import { createMenu } from './menuUI';
 /* We have to take the gameType object from the positioningWindow and implement the game mechanics here */
 
 // DONE: Make error checks before starting the game
-// DONE: Make a header title and a dialogue
+// DONE: Make a header title and a errorText
 // DONE: Make the grid for the two players
 // DONE: Hide the ships of the opponent's grid
 // DONE: Make different colors for a hit and a miss
 // DONE: Make the computer take turn
-// DONE: Make the dialogue update with each hit
+// DONE: Make the errorText update with each hit
 // DONE: Output the game condition after the game is over
 // DONE: Make the grid not clickable after the game is over
 // DONE: Make a button to return to the menu
 // TODO: Make the player vs player game mode
 
-export function createGame(gameWindow, gameType, dialogue) {
+export function createGame(gameWindow, gameType, errorText) {
   if (gameType.player1.board.ships.length < 5) {
-    dialogue.textContent = 'Place all the ships first';
+    errorText.textContent = 'Place all the ships first';
     return;
   }
 
