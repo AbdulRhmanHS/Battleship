@@ -32,8 +32,9 @@
   gap: 20px;
 }
 
-.dialogue {
+.error-text {
   color: red;
+  min-height: 20px;
 }
 
 .ships-box {
@@ -100,4 +101,11 @@
 
 .missed {
   background-color: darkblue;
+}
+
+.dialog-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 25px;
 }

@@ -1,3 +1,5 @@
+import { createMenu } from './menuUI';
+
 /* We have to take the gameType object from the positioningWindow and implement the game mechanics here */
 
 // DONE: Make error checks before starting the game
@@ -9,7 +11,7 @@
 // DONE: Make the dialogue update with each hit
 // DONE: Output the game condition after the game is over
 // DONE: Make the grid not clickable after the game is over
-// TODO: Make a button to return to the menu
+// DONE: Make a button to return to the menu
 // TODO: Make the player vs player game mode
 
 export function createGame(gameWindow, gameType, dialogue) {
@@ -26,9 +28,9 @@ export function createGame(gameWindow, gameType, dialogue) {
   const header = createHeader(gameType);
   const gameText = createGameText();
   const battlefield = createBattlefield(gameType);
-  const buttons = createButtons();
+  const returnButton = createReturnBtn();
 
-  battleWindow.append(header, gameText, battlefield, buttons);
+  battleWindow.append(header, gameText, battlefield, returnButton);
   gameWindow.append(battleWindow);
 }
 
@@ -108,7 +110,7 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
 
     // 4. Return the clicking again after the time ends
     gridBox.addEventListener('click', handler);
-  }, 500); // TODO: Change this time after finishing the game
+  }, 2000);
 }
 
 function playerAttackLogic(e, gameType) {
@@ -182,4 +184,60 @@ function computerAttackLogic(gameType) {
   }
 }
 
-function createButtons() {}
+function createReturnBtn() {
+  const btn = document.createElement('button');
+  btn.classList.add('return-btn');
+  btn.textContent = 'Return';
+  btn.addEventListener('click', () => showExitDialog());
+
+  return btn;
+}
+
+function showExitDialog() {
+  const dialog = document.createElement('dialog');
+  dialog.classList.add('exit-dialog');
+
+  const dialogText = document.createElement('p');
+  dialogText.textContent = 'Are you sure you want to exit?';
+
+  const buttons = createDialogBtns(dialog);
+
+  dialog.append(dialogText, buttons);
+  document.body.appendChild(dialog);
+  dialog.showModal();
+}
+
+function createDialogBtns(dialog) {
+  const buttons = document.createElement('div');
+  buttons.classList.add('dialog-buttons');
+
+  const no = createNoBtn(dialog);
+  const yes = createYesBtn(dialog);
+
+  buttons.append(no, yes);
+  return buttons;
+}
+
+function createYesBtn(dialog) {
+  const btn = document.createElement('button');
+  const gameWindow = document.querySelector('.game-window');
+  btn.textContent = 'Yes';
+  btn.addEventListener('click', () => {
+    dialog.close();
+    dialog.remove();
+    createMenu(gameWindow);
+  });
+
+  return btn;
+}
+
+function createNoBtn(dialog) {
+  const btn = document.createElement('button');
+  btn.textContent = 'No';
+  btn.addEventListener('click', () => {
+    dialog.close();
+    dialog.remove();
+  });
+
+  return btn;
+}

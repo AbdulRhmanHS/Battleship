@@ -19,21 +19,21 @@ export function createPositioningWindow(gameWindow, gameType) {
   positioningWindow.classList.add('positioning-window');
 
   const header = createHeader();
-  const dialogue = createDialogue();
+  const errorText = createErrorText();
   const shipsBox = createShipsBox(gameType, placementState);
   const orientationBox = createOrientationBox();
   const grid = createGrid(
     gameType,
     placementState,
-    dialogue,
+    errorText,
     shipsBox,
     orientationBox
   );
-  const buttons = createButtons(gameWindow, gameType, dialogue);
+  const buttons = createButtons(gameWindow, gameType, errorText);
 
   positioningWindow.append(
     header,
-    dialogue,
+    errorText,
     shipsBox,
     orientationBox,
     grid,
@@ -49,9 +49,10 @@ function createHeader() {
   return header;
 }
 
-function createDialogue() {
+function createErrorText() {
   const text = document.createElement('p');
-  text.classList.add('dialogue');
+  text.classList.add('error-text');
+  text.textContent = '';
   return text;
 }
 
@@ -112,7 +113,7 @@ function createOrientationBox() {
 function createGrid(
   gameType,
   placementState,
-  dialogue,
+  errorText,
   shipsBox,
   orientationBox
 ) {
@@ -136,7 +137,7 @@ function createGrid(
       e,
       gameType,
       placementState,
-      dialogue,
+      errorText,
       shipsBox,
       gridBox,
       selectEl
@@ -158,7 +159,7 @@ function placeChosenShip(
   e,
   gameType,
   placementState,
-  dialogue,
+  errorText,
   shipsBox,
   gridBox,
   selectEl
@@ -173,7 +174,7 @@ function placeChosenShip(
 
   // DONE: Update the memory data
   try {
-    dialogue.replaceChildren();
+    errorText.replaceChildren();
     gameType.player1.positionShip(startCol, startRow, ship, selectEl.value);
 
     for (let k = 0; k < ship.size; k++) {
@@ -197,7 +198,7 @@ function placeChosenShip(
     placementState.selectedShip = null;
     placementState.shipIndex = null;
   } catch (error) {
-    dialogue.textContent = error.message;
+    errorText.textContent = error.message;
   }
 }
 
@@ -242,24 +243,24 @@ function handleShipHoverEffect(
   }
 }
 
-function createButtons(gameWindow, gameType, dialogue) {
+function createButtons(gameWindow, gameType, errorText) {
   const buttonsBox = document.createElement('div');
   buttonsBox.classList.add('buttons-box');
 
-  const startGameBtn = createStartGameBtn(gameWindow, gameType, dialogue);
+  const startGameBtn = createStartGameBtn(gameWindow, gameType, errorText);
   const returnBtn = createReturnBtn(gameWindow);
 
   buttonsBox.append(returnBtn, startGameBtn);
   return buttonsBox;
 }
 
-function createStartGameBtn(gameWindow, gameType, dialogue) {
+function createStartGameBtn(gameWindow, gameType, errorText) {
   const btn = document.createElement('button');
   btn.classList.add('start-game-btn');
   btn.textContent = 'Start Game';
 
   btn.addEventListener('click', () =>
-    createGame(gameWindow, gameType, dialogue)
+    createGame(gameWindow, gameType, errorText)
   );
 
   return btn;
