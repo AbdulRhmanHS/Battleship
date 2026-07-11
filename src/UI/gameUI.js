@@ -59,16 +59,18 @@ function createBattlefield(gameType) {
     gameType,
     gameType.player2,
     'player2-cell',
-    true
+    'true'
   );
 
   box.append(player1Grid, player2Grid);
   return box;
 }
 
-function createGrid(gameType, player, cellName, hide = false) {
+function createGrid(gameType, player, cellName, hide = 'false') {
   const gridBox = document.createElement('div');
   gridBox.classList.add('grid-box');
+  gridBox.dataset.hide = hide;
+  const isHidden = gridBox.dataset.hide === 'true';
 
   for (let i = 0; i < 10; i++) {
     for (let j = 0; j < 10; j++) {
@@ -78,42 +80,50 @@ function createGrid(gameType, player, cellName, hide = false) {
       gridCell.dataset.col = j;
       gridBox.append(gridCell);
 
-      if (!hide && player.board.grid[i][j].ship)
+      if (!isHidden && player.board.grid[i][j].ship)
         gridCell.classList.add('ship-placed');
     }
   }
 
-  if (hide) {
-    // Pass the handler to itself to be able to remove the Eventlistener
-    const handler = (e) => handleTurnSequence(e, gameType, gridBox, handler);
-    gridBox.addEventListener('click', handler);
-  }
+  // Pass the handler to itself to be able to remove the Eventlistener
+  const handler = (e) => handleTurnSequence(e, gameType, gridBox, handler);
+  gridBox.addEventListener('click', handler);
 
   return gridBox;
 }
 
 function handleTurnSequence(e, gameType, gridBox, handler) {
-  // This checks if the element has any class ending with '-cell' or is already hit
+  if (gameType.getWinner()) return;
+  if (gridBox.dataset.hide === 'false') return;
   if (!e.target.matches('[class$="-cell"]')) return;
   if (e.target.classList.contains('hit')) return;
   if (e.target.classList.contains('missed')) return;
 
-  // 1. Remove clicking (after the first click)
-  gridBox.removeEventListener('click', handler);
+  if (gameType.type === 'Player VS Computer') {
+    // 1. Remove clicking (after the first click)
+    gridBox.removeEventListener('click', handler);
 
-  // 2. Execute the attack
-  playerAttackLogic(e, gameType);
+    // 2. Execute the attack
+    playerAttackLogic(e, gameType, gameType.player1, gameType.player2);
 
-  // 3. Make the computer take its turn
-  setTimeout(() => {
-    computerAttackLogic(gameType);
+    // 3. Make the computer take its turn
+    setTimeout(() => {
+      computerAttackLogic(gameType);
 
-    // 4. Return the clicking again after the time ends
-    gridBox.addEventListener('click', handler);
-  }, 2000);
+      // 4. Return the clicking again after the time ends
+      gridBox.addEventListener('click', handler);
+    }, 2000);
+  } else {
+    if (gridBox.matches(':has(.player2-cell)'))
+      playerAttackLogic(e, gameType, gameType.player1, gameType.player2);
+    if (gridBox.matches(':has(.player1-cell)'))
+      playerAttackLogic(e, gameType, gameType.player2, gameType.player1);
+
+    updateGrid(gameType);
+  }
 }
 
-function playerAttackLogic(e, gameType) {
+function playerAttackLogic(e, gameType, attacker, attacked) {
   const x = Number(e.target.dataset.col);
   const y = Number(e.target.dataset.row);
   const gameText = document.querySelector('.game-text');
@@ -133,12 +143,12 @@ function playerAttackLogic(e, gameType) {
 
   if (gameType.getWinner()) return;
 
-  gameType.player1.attack(x, y, gameType.player2);
-  if (gameType.player2.board.grid[y][x].hit) {
+  attacker.attack(x, y, attacked);
+  if (attacked.board.grid[y][x].hit) {
     e.target.classList.add('hit');
     gameText.textContent = hitLines[randomIndex];
   }
-  if (gameType.player2.board.grid[y][x].missed) {
+  if (attacked.board.grid[y][x].missed) {
     e.target.classList.add('missed');
     gameText.textContent = missLines[randomIndex];
   }
@@ -182,6 +192,33 @@ function computerAttackLogic(gameType) {
   if (gameType.getWinner()) {
     gameText.textContent = `${gameType.getWinner().name} Wins!`;
   }
+}
+
+function updateGrid(gameType) {
+  const player1Grid = document.querySelector('.grid-box:has(.player1-cell)');
+  const player2Grid = document.querySelector('.grid-box:has(.player2-cell)');
+
+  for (let i = 0; i < 10; i++) {
+    for (let j = 0; j < 10; j++) {
+      const player1Cell = player1Grid.querySelector(
+        `[data-row="${i}"][data-col="${j}"]`
+      );
+      const player2Cell = player2Grid.querySelector(
+        `[data-row="${i}"][data-col="${j}"]`
+      );
+
+      const hasShipP1 = !!gameType.player1.board.grid[i][j].ship;
+      const hasShipP2 = !!gameType.player2.board.grid[i][j].ship;
+
+      if (hasShipP1) player1Cell.classList.toggle('ship-placed');
+      if (hasShipP2) player2Cell.classList.toggle('ship-placed');
+    }
+  }
+
+  const isP1Hidden = player1Grid.dataset.hide === 'true';
+
+  player1Grid.dataset.hide = isP1Hidden ? 'false' : 'true';
+  player2Grid.dataset.hide = isP1Hidden ? 'true' : 'false';
 }
 
 function createReturnBtn() {
