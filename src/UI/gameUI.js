@@ -14,8 +14,13 @@ import { createMenu } from './menuUI';
 // DONE: Make a button to return to the menu
 // TODO: Make the player vs player game mode
 
-export function createGame(gameWindow, gameType, errorText) {
-  if (gameType.player1.board.ships.length < 5) {
+export function createGame(gameWindow, gameType) {
+  if (
+    gameType.player1.board.ships.length < 5 ||
+    (gameType.type === 'Player VS Player' &&
+      gameType.player2.board.ships.length < 5)
+  ) {
+    const errorText = gameWindow.querySelector('.error-text');
     errorText.textContent = 'Place all the ships first';
     return;
   }
@@ -26,11 +31,12 @@ export function createGame(gameWindow, gameType, errorText) {
   battleWindow.classList.add('battle-window');
 
   const header = createHeader(gameType);
+  const playerTurn = createPlayerTurnText();
   const gameText = createGameText();
   const battlefield = createBattlefield(gameType);
   const returnButton = createReturnBtn();
 
-  battleWindow.append(header, gameText, battlefield, returnButton);
+  battleWindow.append(header, playerTurn, gameText, battlefield, returnButton);
   gameWindow.append(battleWindow);
 }
 
@@ -40,6 +46,14 @@ function createHeader(gameType) {
   header.textContent = gameType.type;
 
   return header;
+}
+
+function createPlayerTurnText() {
+  const text = document.createElement('p');
+  text.classList.add('player-turn');
+  text.textContent = 'Player 1 Turn';
+
+  return text;
 }
 
 function createGameText() {
@@ -99,6 +113,8 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
   if (e.target.classList.contains('hit')) return;
   if (e.target.classList.contains('missed')) return;
 
+  const playerTurn = document.querySelector('.player-turn');
+
   if (gameType.type === 'Player VS Computer') {
     // 1. Remove clicking (after the first click)
     gridBox.removeEventListener('click', handler);
@@ -114,10 +130,14 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
       gridBox.addEventListener('click', handler);
     }, 2000);
   } else {
-    if (gridBox.matches(':has(.player2-cell)'))
+    if (gridBox.matches(':has(.player2-cell)')) {
       playerAttackLogic(e, gameType, gameType.player1, gameType.player2);
-    if (gridBox.matches(':has(.player1-cell)'))
+      playerTurn.textContent = `${gameType.player2.name} Turn`;
+    }
+    if (gridBox.matches(':has(.player1-cell)')) {
       playerAttackLogic(e, gameType, gameType.player2, gameType.player1);
+      playerTurn.textContent = `${gameType.player1.name} Turn`;
+    }
 
     updateGrid(gameType);
   }

@@ -29,7 +29,7 @@ export function createPositioningWindow(gameWindow, gameType, player) {
     shipsBox,
     orientationBox
   );
-  const buttons = createButtons(gameWindow, gameType, errorText);
+  const buttons = createButtons(gameWindow, gameType);
 
   positioningWindow.append(
     header,
@@ -243,7 +243,7 @@ function handleShipHoverEffect(
   }
 }
 
-function createButtons(gameWindow, gameType, errorText) {
+function createButtons(gameWindow, gameType) {
   const buttonsBox = document.createElement('div');
   buttonsBox.classList.add('buttons-box');
 
@@ -256,7 +256,7 @@ function createButtons(gameWindow, gameType, errorText) {
 
     buttonsBox.append(returnBtn, nextPlayerBtn);
   } else {
-    const startGameBtn = createStartGameBtn(gameWindow, gameType, errorText);
+    const startGameBtn = createStartGameBtn(gameWindow, gameType);
     const returnBtn = createReturnBtn(gameWindow);
 
     buttonsBox.append(returnBtn, startGameBtn);
@@ -264,14 +264,12 @@ function createButtons(gameWindow, gameType, errorText) {
   return buttonsBox;
 }
 
-function createStartGameBtn(gameWindow, gameType, errorText) {
+function createStartGameBtn(gameWindow, gameType) {
   const btn = document.createElement('button');
   btn.classList.add('start-game-btn');
   btn.textContent = 'Start Game';
 
-  btn.addEventListener('click', () =>
-    createGame(gameWindow, gameType, errorText)
-  );
+  btn.addEventListener('click', () => createGame(gameWindow, gameType));
 
   return btn;
 }
@@ -281,10 +279,9 @@ function createNextPlayerBtn(gameWindow, gameType) {
   btn.classList.add('next-player-btn');
   btn.textContent = 'Next Player';
 
-  const errorText = document.querySelector('.error-text');
-
   btn.addEventListener('click', () => {
     if (gameType.player1.board.ships.length < 5) {
+      const errorText = gameWindow.querySelector('.error-text');
       errorText.textContent = 'Place all the ships first';
       return;
     }
