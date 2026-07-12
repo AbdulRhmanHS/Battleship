@@ -111,8 +111,6 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
   if (e.target.classList.contains('hit')) return;
   if (e.target.classList.contains('missed')) return;
 
-  const playerTurn = document.querySelector('.player-turn');
-
   if (gameType.type === 'Player VS Computer') {
     // 1. Remove clicking (after the first click)
     gridBox.removeEventListener('click', handler);
@@ -130,11 +128,9 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
   } else {
     if (gridBox.matches(':has(.player2-cell)')) {
       playerAttackLogic(e, gameType, gameType.player1, gameType.player2);
-      playerTurn.textContent = `${gameType.player2.name} Turn`;
     }
     if (gridBox.matches(':has(.player1-cell)')) {
       playerAttackLogic(e, gameType, gameType.player2, gameType.player1);
-      playerTurn.textContent = `${gameType.player1.name} Turn`;
     }
 
     setTimeout(() => {
@@ -218,6 +214,7 @@ function computerAttackLogic(gameType) {
 function updateGrid(gameType) {
   const player1Grid = document.querySelector('.grid-box:has(.player1-cell)');
   const player2Grid = document.querySelector('.grid-box:has(.player2-cell)');
+  const playerTurn = document.querySelector('.player-turn');
 
   for (let i = 0; i < 10; i++) {
     for (let j = 0; j < 10; j++) {
@@ -240,6 +237,12 @@ function updateGrid(gameType) {
 
   player1Grid.dataset.hide = isP1Hidden ? 'false' : 'true';
   player2Grid.dataset.hide = isP1Hidden ? 'true' : 'false';
+
+  if (isP1Hidden) {
+    playerTurn.textContent = `${gameType.player1.name} Turn`;
+  } else {
+    playerTurn.textContent = `${gameType.player2.name} Turn`;
+  }
 }
 
 function createReturnBtn() {
