@@ -7,6 +7,8 @@ A battleship game inspired by The Odin Project course.
 A battleship is a turn-based game 1v1 or 1 vs computer. Each player should have 5 ships and distribute them over a 10x10
 grid representing the sea, with only one shot per turn
 
+<p>You can access the website from <a href="https://abdulrhmanhs.github.io/Battleship/">HERE</a></p>
+
 ## GAME RULES
 
 1. Each player have 5 ships.
