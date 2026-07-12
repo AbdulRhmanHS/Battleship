@@ -24,23 +24,20 @@ grid representing the sea, with only one shot per turn
 
 ## GAME MECHANICS
 
-- The grid size is no bigger than 10x0.
+- The grid size is no bigger than 10x10.
 - No ship can overlap another ship in its grid location.
 - Any ship can be put vertically or horizontally.
-- Each shot is marked with a certain color.
 - No marked gird point can be shot again.
-- If the shot has hit a ship it should be marked with a red color.
 - If the game is 1v1 each player can pass their turn by a pause screen so that he don't see the other player's ships.
-- If the shot was missed a screen message should output "Missed!" with a certain color.
-- If the shot hit the ship a screen message should output "Hit!!!" with a different color.
+- If the shot was missed it should be marked with a color in the grid and it should output a missed message on the screen.
+- If the shot hit a ship it should be marked with a different color in the grid and it should output a hit message on the screen.
 
 ## STAGES
 
 1. The game should have a start menu.
-   - Menu options should be: play 1v1, play vs computer.
+   - Menu options should be: player vs player, player vs computer.
 2. Show the grid to distribute the ships.
 3. The gameplay stage.
-4. End menu showing two options: play again, or return to main menu.
 
 ## CODING PROCEDURE
 
