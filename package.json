@@ -1,5 +1,5 @@
 {
-  "name": "webpack-starter-template",
+  "name": "Battleship",
   "version": "1.0.0",
   "description": "A battleship game inspired by The Odin Project course",
   "main": "index.js",
@@ -8,7 +8,7 @@
     "build": "webpack --config webpack.prod.js",
     "dev": "webpack serve --config webpack.dev.js",
     "exit-dev": "fuser -k 8080/tcp",
-    "deploy": "git subtree push --prefix dist origin gh-pages"
+    "deploy": "git add dist -f && git commit -m 'Deployment commit' && git subtree push --prefix dist origin gh-pages && git reset HEAD~1"
   },
   "keywords": [],
   "author": "",
