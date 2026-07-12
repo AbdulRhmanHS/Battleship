@@ -32,7 +32,7 @@ function addPlayerVsComputerBtn(gameWindow) {
 
   // Player choice
   btn.addEventListener('click', () =>
-    createPositioningWindow(gameWindow, gameType)
+    createPositioningWindow(gameWindow, gameType, gameType.player1)
   );
 
   btn.textContent = 'Player VS Computer';
@@ -45,7 +45,7 @@ function addPlayerVsPlayerBtn(gameWindow) {
 
   const gameType = new Game(playerVsPlayer);
   btn.addEventListener('click', () =>
-    createPositioningWindow(gameWindow, gameType)
+    createPositioningWindow(gameWindow, gameType, gameType.player1)
   );
 
   btn.textContent = 'Player VS Player';
