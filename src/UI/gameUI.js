@@ -1,7 +1,5 @@
 import { createMenu } from './menuUI';
 
-/* We have to take the gameType object from the positioningWindow and implement the game mechanics here */
-
 // DONE: Make error checks before starting the game
 // DONE: Make a header title and a errorText
 // DONE: Make the grid for the two players
@@ -12,7 +10,7 @@ import { createMenu } from './menuUI';
 // DONE: Output the game condition after the game is over
 // DONE: Make the grid not clickable after the game is over
 // DONE: Make a button to return to the menu
-// TODO: Make the player vs player game mode
+// DONE: Make the player vs player game mode
 
 export function createGame(gameWindow, gameType) {
   if (
@@ -139,7 +137,10 @@ function handleTurnSequence(e, gameType, gridBox, handler) {
       playerTurn.textContent = `${gameType.player1.name} Turn`;
     }
 
-    updateGrid(gameType);
+    setTimeout(() => {
+      createTransitionWindow();
+      updateGrid(gameType);
+    }, 2000);
   }
 }
 
@@ -297,4 +298,16 @@ function createNoBtn(dialog) {
   });
 
   return btn;
+}
+
+function createTransitionWindow() {
+  const box = document.createElement('div');
+  box.classList.add('transition-window');
+  box.textContent = 'Handle the screen to the next player';
+
+  box.addEventListener('click', () => {
+    document.body.removeChild(box);
+  });
+
+  document.body.appendChild(box);
 }

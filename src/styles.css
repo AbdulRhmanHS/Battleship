@@ -1,7 +1,21 @@
 :root {
   --btn-height: 15px;
   --btn-width: 122px;
+  --error-clr: red;
+  --ship-clr: rgb(184, 184, 184);
+  --ship-hover: rgb(140, 160, 193);
+  --ship-select-btn-clr: rgb(119, 119, 119);
+  --grid-cell-clr: rgb(33, 114, 255);
+  --hit-clr: rgb(243, 77, 35);
+  --missed-clr: darkblue;
 }
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 .game-window {
   width: 100%;
   height: 100vh;
@@ -33,7 +47,7 @@
 }
 
 .error-text {
-  color: red;
+  color: var(--error-clr);
   min-height: 20px;
 }
 
@@ -46,15 +60,15 @@
 }
 
 .ships-box button {
-  background-color: rgb(184, 184, 184);
-  color: rgb(255, 255, 255);
+  background-color: var(--ship-clr);
+  color: white;
   padding: 5px;
   border: none;
   border-radius: 5px;
 }
 
 .ships-box .ship-selected {
-  background-color: rgb(119, 119, 119);
+  background-color: var(--ship-select-btn-clr);
 }
 
 .ships-box .placed-ship {
@@ -73,11 +87,11 @@
 .grid-cell,
 .player1-cell,
 .player2-cell {
-  background-color: rgb(33, 114, 255);
+  background-color: var(--grid-cell-clr);
 }
 
 .ship-placed {
-  background-color: rgb(184, 184, 184);
+  background-color: var(--ship-clr);
 }
 
 .buttons-box {
@@ -87,7 +101,7 @@
 }
 
 .ship-hover {
-  background-color: rgb(140, 160, 193);
+  background-color: var(--ship-hover);
 }
 
 .battlefield {
@@ -96,11 +110,11 @@
 }
 
 .hit {
-  background-color: red;
+  background-color: var(--hit-clr);
 }
 
 .missed {
-  background-color: darkblue;
+  background-color: var(--missed-clr);
 }
 
 .dialog-buttons {
@@ -108,4 +122,17 @@
   display: flex;
   justify-content: center;
   gap: 25px;
+}
+
+.transition-window {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(75px);
+  font-size: 3rem;
 }
