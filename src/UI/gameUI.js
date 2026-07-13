@@ -23,6 +23,10 @@ export function createGame(gameWindow, gameType) {
     return;
   }
 
+  if (gameType.type === 'Player VS Player') {
+    createTransitionWindow('Start Game');
+  }
+
   gameWindow.replaceChildren();
 
   const battleWindow = document.createElement('div');
@@ -303,10 +307,10 @@ function createNoBtn(dialog) {
   return btn;
 }
 
-function createTransitionWindow() {
+function createTransitionWindow(text = 'Handle the screen to the next player') {
   const box = document.createElement('div');
   box.classList.add('transition-window');
-  box.textContent = 'Handle the screen to the next player';
+  box.textContent = text;
 
   box.addEventListener('click', () => {
     document.body.removeChild(box);

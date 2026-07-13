@@ -135,4 +135,5 @@ body {
   align-items: center;
   backdrop-filter: blur(75px);
   font-size: 3rem;
+  user-select: none;
 }
